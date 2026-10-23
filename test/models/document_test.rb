@@ -18,6 +18,17 @@ class DocumentTest < ActiveSupport::TestCase
     assert_no_match(/onclick|javascript|position|background-image/, body)
   end
 
+  test "malformed CSS URLs cannot hide unsafe declarations from the sanitizer" do
+    # GHSA-pq4g-8rxf-4g29: two literal backslashes must not escape the closing URL token.
+    backslashes = 92.chr * 2
+    css = "width:calc(url(x\"#{backslashes})); position:fixed; x:))"
+    document = Document.create!(title: "Safe styles", body: "<p style='#{css}'>Remember</p>")
+
+    body = document.reload.body
+    assert_includes body, "Remember"
+    assert_no_match(/position|fixed/, body)
+  end
+
   test "SQL updates and deletes archive complete previous rows but inserts do not" do
     connection = Document.connection
     count = connection.select_value("SELECT count(*) FROM versions").to_i
