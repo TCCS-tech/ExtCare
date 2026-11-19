@@ -11,6 +11,23 @@ just server
 
 Open http://localhost:3000
 
+## Production security updates
+
+The Ruby version is pinned in `.ruby-version`, `mise.toml`, and `Dockerfile`.
+The Dockerfile upgrades available Debian packages for both build and runtime
+stages. For a security rebuild, pull a fresh base image and bypass cached build
+layers so the package upgrade runs again:
+
+```sh
+docker build --pull --no-cache -t tccs_extcare .
+```
+
+Deploy the rebuilt image through your hosting provider. A rebuild only includes
+fixes available from the configured package repositories at build time.
+Containers use the deployment host's Linux kernel; updating packages in this
+Dockerfile does not update that kernel. Verify kernel security updates with the
+hosting provider, or patch and reboot the host if you manage it yourself.
+
 ## Google sign-in
 
 Password sign-in remains available. Google sign-in uses the same user record:

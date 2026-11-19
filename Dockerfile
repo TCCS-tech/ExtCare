@@ -16,6 +16,8 @@ WORKDIR /rails
 
 # Upgrade base image packages before installing runtime dependencies.
 # Both the build and final stages inherit these updates.
+# Security rebuilds need --pull --no-cache to refresh the base and rerun apt.
+# Containers share the deployment host's kernel; patch it through the host/provider.
 RUN apt-get update -qq && \
     apt-get upgrade --no-install-recommends -y && \
     apt-get install --no-install-recommends -y curl libjemalloc2 postgresql-client && \
