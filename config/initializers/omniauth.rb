@@ -1,5 +1,6 @@
+# Controller tests supply OmniAuth's result directly and security tests exercise the strategy separately.
 Rails.application.config.x.google_sign_in_enabled =
-  ENV["GOOGLE_CLIENT_ID"].present? && ENV["GOOGLE_CLIENT_SECRET"].present?
+  !Rails.env.test? && ENV["GOOGLE_CLIENT_ID"].present? && ENV["GOOGLE_CLIENT_SECRET"].present?
 
 OmniAuth.config.allowed_request_methods = [ :post ]
 OmniAuth.config.logger = Rails.logger
