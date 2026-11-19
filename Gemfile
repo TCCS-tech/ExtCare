@@ -1,7 +1,7 @@
 source "https://rubygems.org"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem "rails", "8.1.3.1"
+gem "rails", "8.1.4.1"
 # json 3.x takes keyword options only. Active Support 8.1 still passes a hash.
 gem "json", "~> 2.18"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
@@ -36,6 +36,7 @@ gem "bootsnap", require: false
 gem "thruster", require: false
 
 gem 'csv'
+gem "rexml", require: false
 gem "rubyzip", "~> 3.7"
 
 group :development, :test do
