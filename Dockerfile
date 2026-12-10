@@ -25,11 +25,17 @@ RUN apt-get update -qq && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
 # Set production environment variables and enable jemalloc for reduced memory usage and latency.
+# libjemalloc2 is already preloaded via LD_PRELOAD, but without MALLOC_CONF it defaults to 4 × ncpus arenas and a 10-second dirty/muzzy page decay window.
+#   On multi-core container hosts, that can add tens of MB of retained RSS.
 ENV RAILS_ENV="production" \
     BUNDLE_DEPLOYMENT="1" \
     BUNDLE_PATH="/usr/local/bundle" \
-    BUNDLE_WITHOUT="development" \
-    LD_PRELOAD="/usr/local/lib/libjemalloc.so"
+    BUNDLE_WITHOUT="development:test" \
+    LD_PRELOAD="/usr/local/lib/libjemalloc.so" \
+    RUBY_GC_HEAP_OLDOBJECT_LIMIT_FACTOR="1.3" \
+    THRUSTER_CACHE_SIZE="8388608" \
+    GOMEMLIMIT="32MiB" \
+    MALLOC_CONF="dirty_decay_ms:1000,muzzy_decay_ms:0,narenas:2"
 
 # Throw-away build stage to reduce size of final image
 FROM base AS build

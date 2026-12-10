@@ -24,6 +24,7 @@ server:
 
 # Run tests
 test:
+    bin/bundler-audit --update
     bin/rails test
 
 migrate:

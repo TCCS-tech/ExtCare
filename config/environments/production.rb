@@ -89,4 +89,9 @@ Rails.application.configure do
   #
   # Skip DNS rebinding protection for the default health check endpoint.
   # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+
+  # Lower the cache as we dont really use it
+  config.cache_store = :memory_store, { size: 4.megabytes }
+  # Use thruster to zip and download files
+  config.action_dispatch.x_sendfile_header = "X-Sendfile"
 end
