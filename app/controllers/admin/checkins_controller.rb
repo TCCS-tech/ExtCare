@@ -23,7 +23,7 @@ class Admin::CheckinsController < Admin::BaseController
 
     if @attendance.update(attributes)
       notice = if attributes.keys == [ "no_charge" ]
-        @attendance.no_charge? ? "Check-in marked as no charge." : "No charge removed from check-in."
+        @attendance.no_charge? ? "Check-in marked as no charge. (Late fees still apply)" : "No charge removed from check-in."
       else
         "Check-in updated."
       end
