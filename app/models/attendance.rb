@@ -11,7 +11,7 @@ class Attendance < ApplicationRecord
   # both read `checkin`, and re-dating a visit moves a charge between two days,
   # so those edits count too, not just the checkout that used to be the only
   # trigger here.
-  BILLING_ATTRIBUTES = %i[day checkin checkout].freeze
+  BILLING_ATTRIBUTES = %i[day checkin checkout no_charge].freeze
 
   # Commit callbacks with the same filter method can be deduplicated by Rails,
   # so give each lifecycle callback its own entry point.

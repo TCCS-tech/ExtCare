@@ -19,10 +19,20 @@ class Admin::CheckinsController < Admin::BaseController
   def update
     @attendance = Attendance.find(params[:id])
     @users = User.order(:email)
+    attributes = attendance_params
 
-    if @attendance.update(attendance_params)
-      redirect_to admin_checkins_path(day: params[:day] || @attendance.day, attendance_q: params[:attendance_q]),
-        notice: "Check-in updated."
+    if @attendance.update(attributes)
+      notice = if attributes.keys == [ "no_charge" ]
+        @attendance.no_charge? ? "Check-in marked as no charge." : "No charge removed from check-in."
+      else
+        "Check-in updated."
+      end
+      redirect_to admin_checkins_path(
+        day: params[:day].presence || @attendance.day,
+        attendance_q: params[:attendance_q].presence,
+        student_q: params[:student_q].presence,
+        show_hidden: params[:show_hidden].presence
+      ), notice: notice
     else
       render :edit, status: :unprocessable_entity
     end
@@ -39,6 +49,6 @@ class Admin::CheckinsController < Admin::BaseController
 
   private
     def attendance_params
-      params.require(:attendance).permit(:day, :checkin, :checkout, :checkin_by, :pickup_notes)
+      params.expect(attendance: [ :day, :checkin, :checkout, :checkin_by, :pickup_notes, :no_charge ])
     end
 end

@@ -9,7 +9,7 @@ just setup
 just server
 ```
 
-Open http://localhost:3000
+Open http://localhost:3001 (override via `PORT` / `POSTGRES_PORT` in `.env`, defaults `3001` / `5433`).
 
 ## Production security updates
 
@@ -45,7 +45,7 @@ To enable the button:
 1. Create a **Web application** OAuth client in Google Cloud and configure its
    consent screen for the intended users (add test users if it is in testing).
 2. Add authorized redirect URIs matching each app origin exactly:
-   `http://localhost:3000/api/auth/callback/google` for development and
+   `http://localhost:3001/api/auth/callback/google` for development and
    `https://YOUR_APP_HOST/api/auth/callback/google` for production.
 3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the app environment;
    keep the secret in the host's secret manager. Both must be set for the button

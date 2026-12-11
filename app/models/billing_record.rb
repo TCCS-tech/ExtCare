@@ -1,4 +1,6 @@
 class BillingRecord < ApplicationRecord
+  CATEGORIES = (Student::FLAGS + [ [ "no_charge", "No Charge" ] ]).freeze
+
   belongs_to :student, inverse_of: :billing_records
 
   validates :day, presence: true
@@ -10,7 +12,7 @@ class BillingRecord < ApplicationRecord
 
   def flag_labels
     categories = billing_category.to_s.split(",").map(&:strip)
-    Student::FLAGS.filter_map { |attribute, label| label if categories.include?(attribute) }
+    CATEGORIES.filter_map { |attribute, label| label if categories.include?(attribute) }
   end
 
   # Billing is a stored snapshot of a day's visits, so every recompute rebuilds
@@ -27,11 +29,10 @@ class BillingRecord < ApplicationRecord
     end
 
     amounts = calculate_amounts(billed, day: day, student: student)
-    # if student.staff? || student.prepaid_am? || student.prepaid_pm?
-    #   amounts = { am_cents: 0, pm_cents: 0, late_fee_cents: 0, total_cents: 0 }
-    # end
     amounts[:notes] = visit_summary(visits)
-    amounts[:billing_category] = Student::FLAGS.filter_map { |attribute, _| attribute if student.public_send(attribute) }.join(", ")
+    categories = Student::FLAGS.filter_map { |attribute, _| attribute if student.public_send(attribute) }
+    categories << "no_charge" if billed.any?(&:no_charge?)
+    amounts[:billing_category] = categories.join(", ")
     record ||= new(student: student, day: day)
     record.assign_attributes(amounts)
     record.save!
@@ -41,10 +42,12 @@ class BillingRecord < ApplicationRecord
   def self.calculate_amounts(visits, day:, student:)
     am_visits = visits.select { |visit| visit.checkin.in_time_zone.hour < 12 }
     pm_visits = visits.select { |visit| visit.checkin.in_time_zone.hour >= 12 }
+    chargeable_am_visits = am_visits.reject(&:no_charge?)
+    chargeable_pm_visits = pm_visits.reject(&:no_charge?)
 
-    am_cents = am_visits.empty? || student.staff? || student.prepaid_am? ? 0 : 500
+    am_cents = chargeable_am_visits.empty? || student.staff? || student.prepaid_am? ? 0 : 500
 
-    pm_seconds = pm_visits.sum { |visit| visit.checkout - visit.checkin }
+    pm_seconds = chargeable_pm_visits.sum { |visit| visit.checkout - visit.checkin }
     pm_minutes = (pm_seconds.ceil + 59) / 60
     extra_minutes = [ pm_minutes - 60, 0 ].max
     extra_half_hour_blocks = (extra_minutes + 29) / 30

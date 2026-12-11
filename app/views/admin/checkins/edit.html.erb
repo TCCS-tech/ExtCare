@@ -37,6 +37,10 @@
         <%= form.label :pickup_notes, "Pickup Notes", class: "form-label" %>
         <%= form.text_field :pickup_notes, class: "form-control", maxlength: 255 %>
       </div>
+      <div class="mb-3 form-check">
+        <%= form.check_box :no_charge, class: "form-check-input" %>
+        <%= form.label :no_charge, "No charge (waives AM/PM fees; late fees still apply)", class: "form-check-label" %>
+      </div>
       <div class="d-flex gap-2">
         <%= form.submit "Save changes", class: "btn btn-primary" %>
         <%= link_to "Cancel", admin_checkins_path(day: params[:day] || @attendance.day, attendance_q: params[:attendance_q]), class: "btn btn-outline-secondary" %>

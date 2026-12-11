@@ -119,6 +119,7 @@ CREATE TABLE extcare.attendance (
     pickup_notes text,
     created_at timestamp(6) with time zone NOT NULL,
     updated_at timestamp(6) with time zone NOT NULL,
+    no_charge boolean DEFAULT false NOT NULL,
     CONSTRAINT attendance_checkout_after_checkin CHECK (((checkout IS NULL) OR (checkout >= checkin)))
 );
 
@@ -847,6 +848,7 @@ ALTER TABLE ONLY extcare.tasks
 SET search_path TO extcare;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261211091000'),
 ('20261005000000'),
 ('20260929010000'),
 ('20260928020000'),

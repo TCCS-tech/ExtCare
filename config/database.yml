@@ -5,7 +5,7 @@ default: &default
   username: postgres
   password: postgres
   host: localhost
-  port: 5432
+  port: <%= ENV.fetch("POSTGRES_PORT", 5433) %>
   schema_search_path: extcare
   variables:
     timezone: America/Los_Angeles
@@ -26,5 +26,6 @@ production:
   database: neondb
   username: extcare
   host: <%= ENV["EXTCARE_DATABASE_HOST"] %>
+  port: <%= ENV.fetch("EXTCARE_DATABASE_PORT", 5432) %>
   password: <%= ENV["EXTCARE_DATABASE_PASSWORD"] %>
   sslmode: require

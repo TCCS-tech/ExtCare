@@ -37,7 +37,7 @@
             <% else %>
               <% @attendances.each do |visit| %>
                 <tr>
-                  <td><%= visit.student.full_name %></td>
+                  <td><%= visit.student.full_name %><% if visit.no_charge? %> <span class="badge text-bg-warning ms-1">No Charge</span><% end %></td>
                   <td><%= visit.student.grade_label %></td>
                   <td><%= clock(visit.checkin) %></td>
                   <td><%= visit.checkout ? clock(visit.checkout) : "—" %></td>
@@ -46,6 +46,19 @@
                   <td class="text-end">
                     <div class="d-inline-flex align-items-center gap-2">
                       <%= link_to "Edit", edit_admin_checkin_path(visit, day: @day, attendance_q: @attendance_q), class: "btn btn-sm btn-outline-primary", data: { turbo_frame: "_top" } %>
+                      <%= button_to admin_checkin_path(visit),
+                            method: :patch,
+                            params: { attendance: { no_charge: !visit.no_charge? }, day: @day, attendance_q: @attendance_q.presence, student_q: @student_q.presence, show_hidden: ("1" if @show_hidden) }.compact,
+                            class: "btn btn-sm #{visit.no_charge? ? "btn-warning" : "btn-outline-secondary"}",
+                            form: { class: "m-0", data: { turbo_frame: "_top" } },
+                            aria: { label: (visit.no_charge? ? "Remove no charge for #{visit.student.full_name}" : "No charge for #{visit.student.full_name}"), pressed: visit.no_charge? },
+                            title: (visit.no_charge? ? "Remove no charge" : "No Charge") do %>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 2v20"/>
+                          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                          <path d="M3 3l18 18"/>
+                        </svg>
+                      <% end %>
                       <%= button_to admin_checkin_path(visit, day: @day, attendance_q: @attendance_q, student_q: @student_q, show_hidden: ("1" if @show_hidden)), method: :delete, class: "btn btn-sm btn-outline-danger", form: { class: "m-0" }, aria: { label: "Delete check-in for #{visit.student.full_name}" }, title: "Delete check-in", data: { turbo_confirm: "Delete this check-in for #{visit.student.full_name}?" } do %>
                       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1 0-2h3.086a1 1 0 0 1 .707.293l.707.707h2l.707-.707A1 1 0 0 1 12.414 2H13.5a1 1 0 0 1 1 1M4 4v9a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4zM6.5 3l-.5-.5h-2A.5.5 0 0 0 4 3zM8 3h2.5l.5-.5h-2z"/></svg>
                     <% end %>
